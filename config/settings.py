@@ -181,8 +181,12 @@ LOGIN_FAIL_LIMIT_USER = 5
 LOGIN_URL = "admin:login"
 # Admin sign-in accepts a username or an email address (core/auth_backends.py).
 AUTHENTICATION_BACKENDS = ["core.auth_backends.UsernameOrEmailBackend"]
-# Two-step admin sign-in with an authenticator app (core/two_step.py). True = every sign-in needs a code.
-ADMIN_TWO_FACTOR = env_bool("ADMIN_TWO_FACTOR", False)
+# Two-step admin sign-in with an authenticator app (core/two_step.py): a 6-digit code at every sign-in.
+# COMPULSORY on the live site (DJANGO_DEBUG=False): it can't be switched off there. On your own computer
+# (debug on) it is off unless ADMIN_TWO_FACTOR=True. Tests set it themselves.
+ADMIN_TWO_FACTOR = (not DEBUG) or env_bool("ADMIN_TWO_FACTOR", False)
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    ADMIN_TWO_FACTOR = False
 LOGIN_REDIRECT_URL = "admin:index"
 # Website forms: check that an email address's domain can receive email (quick DNS lookup). Off in tests.
 EMAIL_DOMAIN_CHECK = env_bool("EMAIL_DOMAIN_CHECK", True) and not (len(sys.argv) > 1 and sys.argv[1] == "test")

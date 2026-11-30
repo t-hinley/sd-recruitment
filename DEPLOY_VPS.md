@@ -246,11 +246,13 @@ sudo systemctl restart sdrecruitment
    */15 * * * * cd /srv/sdrecruitment && .venv/bin/python manage.py sync_airtable >/dev/null 2>&1
    ```
 
-## Step 10c – Two-step login for the admin (recommended)
+## Step 10c – Two-step login for the admin (always on)
+
+Two-step login is compulsory on the live site: there is nothing to switch on, and it can't be switched off.
 
 1. Make sure every admin user has their email address filled in (Users) – they can then sign in with it.
-2. `nano /srv/sdrecruitment/.env` and add `ADMIN_TWO_FACTOR=True`, then `sudo systemctl restart sdrecruitment`.
-3. At their next sign-in, each person scans a QR code with an authenticator app (Google Authenticator,
+2. Have an authenticator app ready on your phone before your first sign-in.
+3. At their first sign-in, each person scans a QR code with an authenticator app (Google Authenticator,
    Microsoft Authenticator or Authy) and enters the code. From then on every sign-in asks for a code.
 4. Lost phone: an administrator deletes the person's entry under **Authenticator apps**, or on the server:
    `cd /srv/sdrecruitment && .venv/bin/python manage.py reset_two_step USERNAME_OR_EMAIL`.
