@@ -221,3 +221,37 @@ class PasswordPanelTests(TestCase):
         self.assertIn("/account/reset/", mail.outbox[0].body)
         self.assertTrue(self.sam.check_password(PW))  # old password still works until they choose a new one
         self.assertEqual(self.client.get(reverse("admin:auth_user_send_reset", args=[self.sam.pk])).status_code, 403)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class ForgotPasswordFlowTests(TestCase):
+    """The whole 'Forgot password' journey: request, email, link, new password, sign in."""
+
+    def setUp(self):
+        cache.clear()
+        self.sam = User.objects.create_user("sam", "sam@example.com", PW, is_staff=True)
+
+    def test_reset_end_to_end(self):
+        import re
+        from django.core import mail
+        r = self.client.post(reverse("password_reset"), {"email": "sam@example.com"})
+        self.assertRedirects(r, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["sam@example.com"])
+        link = re.search(r"https?://[^\s]+/account/reset/[^\s]+/", mail.outbox[0].body).group(0)
+        path = "/" + link.split("/", 3)[3]
+        r = self.client.get(path, follow=True)                   # Django swaps the token for a session step
+        self.assertContains(r, 'name="new_password1"')
+        new = "brand-new-pass-456"
+        r = self.client.post(r.redirect_chain[-1][0], {"new_password1": new, "new_password2": new})
+        self.assertRedirects(r, reverse("password_reset_complete"))
+        self.sam.refresh_from_db()
+        self.assertTrue(self.sam.check_password(new))
+        self.assertEqual(self.client.get(path).status_code, 200)  # the link is used up...
+        self.assertNotContains(self.client.get(path, follow=True), 'name="new_password1"')
+
+    def test_unknown_address_sends_nothing(self):
+        from django.core import mail
+        r = self.client.post(reverse("password_reset"), {"email": "nobody@example.com"})
+        self.assertRedirects(r, reverse("password_reset_done"))  # same answer, so addresses can't be probed
+        self.assertEqual(len(mail.outbox), 0)
