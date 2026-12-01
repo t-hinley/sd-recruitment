@@ -11,3 +11,26 @@
     });
   });
 })();
+
+/* Backup codes page: download, copy and print the codes; "Continue" only after ticking that they're saved. */
+(function () {
+  var box = document.getElementById("codes");
+  if (!box) return;
+  var text = "SD Recruitment admin – backup codes for " + box.dataset.account + "\nEach code works once.\n\n" +
+    Array.prototype.map.call(box.querySelectorAll("code"), function (c) { return c.textContent; }).join("\n") + "\n";
+  document.getElementById("codes-download").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type: "text/plain"}));
+    a.download = "sd-recruitment-backup-codes.txt"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById("codes-copy").addEventListener("click", function () {
+    var btn = this;
+    navigator.clipboard.writeText(text).then(function () { btn.textContent = "Copied"; });
+  });
+  document.getElementById("codes-print").addEventListener("click", function () { window.print(); });
+  var tick = document.getElementById("codes-saved"), go = document.getElementById("codes-continue");
+  tick.addEventListener("change", function () {
+    go.classList.toggle("is-disabled", !tick.checked); go.setAttribute("aria-disabled", String(!tick.checked));
+  });
+  go.addEventListener("click", function (e) { if (!tick.checked) { e.preventDefault(); tick.focus(); } });
+})();

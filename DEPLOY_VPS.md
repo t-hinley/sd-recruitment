@@ -166,7 +166,7 @@ cd /srv/sdrecruitment
 .venv/bin/python manage.py check --deploy
 ```
 
-`check --deploy` may warn about `SECURE_HSTS_SECONDS` – that is fine.
+`check --deploy` should show no warnings: HTTPS, HSTS, secure cookies and the other security headers are on.
 
 ## Step 7 – Run the app as a service (starts automatically after reboots)
 

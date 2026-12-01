@@ -1,4 +1,30 @@
-/* Admin page behaviour shared by all admin pages. */
+/* Admin page behaviour shared by all admin pages. Kept in this file (not inline in the pages) because the
+   Content-Security-Policy only allows scripts from the site's own files. */
+
+/* Filter, rows-per-page and other dropdowns that open a new address when changed. */
+document.querySelectorAll("select[data-nav]").forEach(function (sel) {
+  sel.addEventListener("change", function () { if (sel.value) window.location = sel.value; });
+});
+/* Close "More filters" when clicking anywhere else. */
+document.addEventListener("click", function (e) {
+  document.querySelectorAll(".fb-more[open]").forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); });
+});
+/* Forms that ask "Are you sure?" first. */
+document.querySelectorAll("form[data-confirm]").forEach(function (f) {
+  f.addEventListener("submit", function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); });
+});
+/* Add user: show the password boxes only when "Set a password now" is chosen. */
+(function () {
+  var radios = document.querySelectorAll('input[name="password_setup"]');
+  if (!radios.length) return;
+  function sync() {
+    var chosen = document.querySelector('input[name="password_setup"]:checked');
+    var show = chosen && chosen.value === "set";
+    document.querySelectorAll(".field-password1, .field-password2").forEach(function (row) { row.style.display = show ? "" : "none"; });
+  }
+  radios.forEach(function (r) { r.addEventListener("change", sync); });
+  sync();
+})();
 
 /* Live search: lists filter by themselves once you stop typing (no need to press Enter). The page reloads
    with the results and the cursor goes back to the end of the search box, so typing can carry on. */

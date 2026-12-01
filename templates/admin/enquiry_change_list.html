@@ -29,7 +29,7 @@
     {% for f in fb_primary %}
       <label class="fb-dd{% if f.active %} is-set{% endif %}">
         <span class="fb-dd__t">{{ f.title }}:</span>
-        <select onchange="window.location=this.value" aria-label="{{ f.title }}">
+        <select data-nav aria-label="{{ f.title }}">
           {% for o in f.options %}<option value="{{ o.url }}"{% if o.selected %} selected{% endif %}>{% if forloop.first %}Any{% else %}{{ o.label }}{% endif %}</option>{% endfor %}
         </select>
       </label>
@@ -43,7 +43,7 @@
         {% for f in fb_more %}
           <label class="fb-field">
             <span>{{ f.title }}</span>
-            <select onchange="window.location=this.value"{% if f.active %} class="is-set"{% endif %}>
+            <select data-nav{% if f.active %} class="is-set"{% endif %}>
               {% for o in f.options %}<option value="{{ o.url }}"{% if o.selected %} selected{% endif %}>{% if forloop.first %}Any{% else %}{{ o.label }}{% endif %}</option>{% endfor %}
             </select>
           </label>
@@ -59,17 +59,12 @@
     <span class="fb-count">Showing {{ cl.result_count }} of {{ cl.full_result_count|default:cl.result_count }}</span>
   </div>
 </div>
-<script>
-document.addEventListener("click", function (e) {  // close "More filters" when clicking elsewhere
-  document.querySelectorAll(".fb-more[open]").forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); });
-});
-</script>
 {% endblock %}
 
 {% block pagination %}
 <div class="fb-pager">
   {% if fb_per_page %}<label class="fb-per">Show
-    <select onchange="window.location=this.value" aria-label="Rows per page">
+    <select data-nav aria-label="Rows per page">
       {% for o in fb_per_page %}<option value="{{ o.url }}"{% if o.on %} selected{% endif %}>{{ o.n }}</option>{% endfor %}
     </select> per page</label>{% endif %}
   {% pagination cl %}
