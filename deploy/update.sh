@@ -11,6 +11,9 @@ echo "== Updating the database"
 .venv/bin/python manage.py migrate --noinput
 echo "== Updating styles and scripts"
 .venv/bin/python manage.py collectstatic --noinput -v0
+# Nginx serves these files directly, so they must be readable by it (new files can be created private).
+chmod -R u=rwX,go=rX /srv/sdrecruitment/staticfiles
+chmod 755 /srv /srv/sdrecruitment 2>/dev/null || true
 echo "== Checking settings"
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 echo "== Restarting the website"
