@@ -84,15 +84,20 @@ p { margin: 0 0 1em; }
 
 /* ---------- Home hero ---------- */
 .hero { position: relative; isolation: isolate; overflow: hidden; background: #fff; }
-/* As on the SD Education home page (client's decision): the photo fills the whole hero from edge to edge
-   (no card, no side margins), with a white wash on the left so the headline and text stay easy to read. */
-.hero__inner { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: clamp(460px, 40vw, 620px); }
-.hero__copy { position: relative; z-index: 1; max-width: 600px; padding: 64px 0; }
-.hero__media { position: absolute; inset: 0; z-index: -1; }
+/* As on the SD Education home page (client's decision): the photo runs to the right edge of the screen
+   at its natural size, never zoomed in. To its left, a soft blurred copy of the same photo fills the rest
+   of the width, so wide screens show no plain white area; the sharp photo fades into it. A white wash
+   from the left keeps the headline and text easy to read. */
+.hero__inner { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: 602px; }
+.hero__copy { position: relative; z-index: 1; max-width: 600px; padding: 56px 0; }
+.hero::before { content: ""; position: absolute; inset: -60px; z-index: -2; background: url("../images/hero-wide.jpg") right center / cover no-repeat; filter: blur(28px) saturate(.9); }
+.hero__media { position: absolute; top: 0; bottom: 0; right: 0; width: min(100%, 1132px); z-index: -1; }
 .hero__media picture, .hero__media img { display: block; width: 100%; height: 100%; }
-.hero__media img { object-fit: cover; object-position: right 20%; }
-.hero__media::before { content: ""; position: absolute; inset: 0; z-index: 1; background:
-  linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.86) 30%, rgba(255,255,255,.5) 52%, rgba(255,255,255,0) 72%); }
+.hero__media img { object-fit: cover; object-position: right center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%); mask-image: linear-gradient(90deg, transparent 0%, #000 35%); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+  linear-gradient(90deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.8) 35%, rgba(255,255,255,.5) 52%, rgba(255,255,255,0) 70%),
+  linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 8%); }
 .hero__title { font-size: clamp(2.3rem, 4.3vw, 3.45rem); line-height: 1.08; margin-bottom: 20px; }
 .hero__title > span, .hero__title { text-wrap: balance; }
 .hero__lead { font-size: 1.15rem; max-width: 34em; color: var(--text); margin-bottom: 0; }
@@ -518,7 +523,7 @@ legend { padding: 0; margin-bottom: 14px; color: var(--blue-ink); font-weight: 8
   .site-nav__ctas { display: grid; gap: 12px; margin-top: 24px; }
   .site-nav__ctas .btn { display: flex; min-height: 52px; color: #fff; }
   .hero__copy { max-width: 440px; }
-  .hero__media::before { background: linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.88) 40%, rgba(255,255,255,.4) 70%, rgba(255,255,255,0) 90%); }
+  .hero::after { background: linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.86) 40%, rgba(255,255,255,.4) 70%, rgba(255,255,255,0) 90%); }
   .card-grid--4, .industry-list { grid-template-columns: repeat(2, 1fr); }
   .card-grid--3 { grid-template-columns: repeat(2, 1fr); }
   .packages { grid-template-columns: repeat(2, 1fr); }
@@ -539,7 +544,9 @@ legend { padding: 0; margin-bottom: 14px; color: var(--blue-ink); font-weight: 8
   /* Phones: the whole photo under the text, edge to edge, fading in from white at the top. */
   .hero__media { position: relative; inset: auto; z-index: auto; grid-column: 1; grid-row: 2; }
   .hero__media picture, .hero__media img { height: auto; }
-  .hero__media::before { background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 18%); }
+  .hero::before, .hero::after { display: none; }
+  .hero__media img { -webkit-mask-image: none; mask-image: none; }
+  .hero__media::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 18%); }
   .hero__title { font-size: 2.3rem; margin-bottom: 14px; }
   .hero__lead { font-size: 1.04rem; }
   .pathways { grid-template-columns: 1fr; gap: 12px; }
