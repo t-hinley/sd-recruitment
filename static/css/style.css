@@ -93,8 +93,15 @@ p { margin: 0 0 1em; }
 .hero::before { content: ""; position: absolute; inset: -60px; z-index: -2; background: url("../images/hero-wide.jpg") right center / cover no-repeat; filter: blur(28px) saturate(.9); }
 .hero__media { position: absolute; top: 0; bottom: 0; right: 0; width: min(100%, 1132px); z-index: -1; }
 .hero__media picture, .hero__media img { display: block; width: 100%; height: 100%; }
+.hero__media picture { position: relative; z-index: 1; }
+/* The wide photo's left half is blurred in the file itself, with a hard edge just left of the woman. The
+   sharp photo of the same scene (hero.jpg, same size and place) sits on top of its right part and fades
+   in gradually from the left, so the picture goes from sharp to soft step by step. */
 .hero__media img { object-fit: cover; object-position: right center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%); mask-image: linear-gradient(90deg, transparent 0%, #000 35%); }
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 48%); mask-image: linear-gradient(90deg, transparent 8%, #000 48%); }
+.hero__media::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; z-index: 2; width: min(100%, 619px);
+  background: url("../images/hero.jpg") right center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 18%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 18%, #000 38%); }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
   linear-gradient(90deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.8) 35%, rgba(255,255,255,.5) 52%, rgba(255,255,255,0) 70%),
   linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 8%); }
@@ -546,6 +553,7 @@ legend { padding: 0; margin-bottom: 14px; color: var(--blue-ink); font-weight: 8
   .hero__media picture, .hero__media img { height: auto; }
   .hero::before, .hero::after { display: none; }
   .hero__media img { -webkit-mask-image: none; mask-image: none; }
+  .hero__media::after { display: none; }
   .hero__media::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 18%); }
   .hero__title { font-size: 2.3rem; margin-bottom: 14px; }
   .hero__lead { font-size: 1.04rem; }
